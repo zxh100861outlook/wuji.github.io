@@ -31,7 +31,7 @@ function buildTOC() {
 
 // ── 加载并渲染 md 文件 ──
 async function loadDoc(file, anchor) {
-  contentEl.innerHTML = '<p style="color:#888;text-align:center;">加载中...</p>';
+  contentEl.innerHTML = '<p style="color:#9aa3b8;text-align:center;">加载中...</p>';
   hideSidebar();
 
   try {
@@ -66,7 +66,7 @@ async function loadDoc(file, anchor) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   } catch (e) {
-    contentEl.innerHTML = `<p style="color:#a05050;">无法加载文档：${e.message}</p>`;
+    contentEl.innerHTML = `<p style="color:#d98a8a;">无法加载文档：${e.message}</p>`;
   }
 }
 

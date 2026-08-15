@@ -1,0 +1,8 @@
+/* ── 头像悬停旋转/放大交互 ──
+   旋转与缩放由 avatar-spin.js 逐帧控制，这里只做交互准备 */
+.avatar {
+  cursor: pointer;
+  will-change: transform;      /* 提示浏览器预合成，动画更流畅 */
+  -webkit-user-drag: none;     /* 防止快速旋转时误拖出图片 */
+  user-select: none;
+}

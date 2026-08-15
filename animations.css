@@ -1,0 +1,46 @@
+/* ── 页面动画：加载淡入 / 卡片上浮 / 打字机光标 ──
+   独立文件，与 style.css 分离，不影响原有样式 */
+
+/* 1. 页面加载淡入：0.6s ease-out
+   fill-mode: both → 动画开始前即透明（不闪烁），结束后保持可见 */
+@keyframes page-fade-in {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+body {
+  animation: page-fade-in .6s ease-out both;
+}
+
+/* 2. 卡片悬停上浮：应用于主要内容区块 .content-card
+   （站点中不存在 .card / .post-card / .project-item） */
+.content-card {
+  transition: transform .3s ease-out, box-shadow .3s ease-out;
+}
+.content-card:hover {
+  transform: translateY(-8px);
+  /* 深色背景下用更深的阴影增强层次（rgba(0,0,0,.2) 在深色底上几乎不可见） */
+  box-shadow: 0 12px 32px rgba(0,0,0,.5);
+}
+
+/* 3. 打字机光标：打完字后由 JS 添加 --done 类淡出 */
+.typewriter-cursor {
+  margin-left: .1em;
+  animation: cursor-blink .5s steps(1, end) infinite;
+}
+@keyframes cursor-blink {
+  50% { opacity: 0; }
+}
+.typewriter-cursor--done {
+  animation: none;
+  opacity: 0;
+  transition: opacity .4s ease-out;
+}
+
+/* 系统开启"减少动态效果"时关闭全部动画 */
+@media (prefers-reduced-motion: reduce) {
+  body { animation: none; }
+  .content-card { transition: none; }
+  .content-card:hover { transform: none; }
+  .typewriter-cursor { animation: none; }
+}

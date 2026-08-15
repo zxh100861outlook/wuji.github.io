@@ -1,14 +1,23 @@
-/* ── 颜色变量 ── */
+/* ── 颜色变量：深蓝灰底 + 低饱和冷色强调 ── */
 :root {
-  --nav-bg:     #7a6548;
-  --hero-bg:    #b8a88a;
-  --page-bg:    #ede8e0;
-  --card-bg:    #f5f2ed;
-  --text:       #3d3228;
-  --text-light: #f0ede8;
-  --link:       #5c4a32;
-  --border:     #c9bba8;
-  --code-bg:    #e8e2d8;
+  /* 背景（近黑 → 逐级提亮） */
+  --nav-bg:     #191d28;
+  --page-bg:    #14161f;
+  --card-bg:    #1b1f2b;
+  --code-bg:    #222734;
+  --border:     #2b3142;
+
+  /* 文字 */
+  --text:       #e4e8f2;
+  --text-dim:   #9aa3b8;
+  --text-light: #dfe3ee;
+
+  /* 冷色强调（低饱和） */
+  --link:          #8fb4e8;  /* 冰蓝：链接 */
+  --accent-blue:   #8fb4e8;
+  --accent-purple: #b7a8e8;  /* 淡紫：标题 */
+  --accent-green:  #8ed1b4;  /* 青绿：引用 */
+  --accent-pink:   #e8a8c4;  /* 浅粉：行内代码 */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -20,13 +29,23 @@ body {
   min-height: 100vh;
 }
 
+/* 选中文字 */
+::selection { background: rgba(143, 180, 232, .3); }
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 10px; }
+::-webkit-scrollbar-track { background: var(--page-bg); }
+::-webkit-scrollbar-thumb { background: #2b3142; border-radius: 5px; }
+::-webkit-scrollbar-thumb:hover { background: #3a4257; }
+
 /* ── Header ── */
 header {
   background: var(--nav-bg);
   position: sticky;
   top: 0;
   z-index: 100;
-  box-shadow: 0 2px 6px rgba(0,0,0,.2);
+  border-bottom: 1px solid var(--border);
+  box-shadow: 0 2px 8px rgba(0,0,0,.35);
 }
 
 .header-inner {
@@ -40,10 +59,13 @@ header {
 }
 
 .site-title {
-  color: var(--text-light);
   font-size: 1.1rem;
   font-weight: 600;
   letter-spacing: .05em;
+  background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 nav a {
@@ -52,9 +74,9 @@ nav a {
   margin-left: 1.4rem;
   font-size: .95rem;
   opacity: .9;
-  transition: opacity .2s;
+  transition: color .2s, opacity .2s;
 }
-nav a:hover { opacity: 1; text-decoration: underline; }
+nav a:hover { color: var(--accent-blue); opacity: 1; text-decoration: underline; }
 
 /* ── 汉堡按钮（手机端） ── */
 .menu-toggle {
@@ -72,17 +94,17 @@ nav a:hover { opacity: 1; text-decoration: underline; }
   display: none;
   flex-direction: column;
   background: var(--nav-bg);
-  border-top: 1px solid rgba(255,255,255,.15);
+  border-top: 1px solid var(--border);
 }
 .mobile-nav.open { display: flex; }
 .mobile-nav a {
   color: var(--text-light);
   text-decoration: none;
   padding: .75rem 1.4rem;
-  border-bottom: 1px solid rgba(255,255,255,.08);
+  border-bottom: 1px solid rgba(255,255,255,.06);
   font-size: 1rem;
 }
-.mobile-nav a:hover { background: rgba(255,255,255,.1); }
+.mobile-nav a:hover { background: rgba(255,255,255,.06); color: var(--accent-blue); }
 
 /* ── Main ── */
 main {
@@ -96,7 +118,7 @@ main {
   border: 1px solid var(--border);
   border-radius: 0;
   padding: 2rem 2.4rem;
-  box-shadow: 0 2px 10px rgba(0,0,0,.07);
+  box-shadow: 0 2px 16px rgba(0,0,0,.35);
   line-height: 1.8;
 }
 
@@ -104,11 +126,11 @@ main {
 .content-card h1,
 .content-card h2,
 .content-card h3 {
-  color: var(--text);
+  color: var(--accent-purple);
   margin: 1.4em 0 .5em;
   line-height: 1.3;
 }
-.content-card h1 { font-size: 1.8rem; border-bottom: 2px solid var(--border); padding-bottom: .3em; }
+.content-card h1 { font-size: 1.8rem; border-bottom: 2px solid var(--accent-purple); padding-bottom: .3em; }
 .content-card h2 { font-size: 1.4rem; border-bottom: 1px solid var(--border); padding-bottom: .2em; }
 .content-card h3 { font-size: 1.15rem; }
 
@@ -122,11 +144,11 @@ main {
 .content-card li { margin: .3em 0; }
 
 .content-card blockquote {
-  border-left: 4px solid var(--border);
+  border-left: 4px solid var(--accent-green);
   background: var(--code-bg);
   margin: 1em 0;
   padding: .6em 1em;
-  color: #6b5c4a;
+  color: var(--accent-green);
 }
 
 .content-card code {
@@ -135,6 +157,7 @@ main {
   border-radius: 0;
   font-size: .9em;
   font-family: "Fira Code", Consolas, monospace;
+  color: var(--accent-pink);
 }
 
 .content-card pre {
@@ -145,7 +168,7 @@ main {
   overflow-x: auto;
   margin: 1em 0;
 }
-.content-card pre code { background: none; padding: 0; }
+.content-card pre code { background: none; padding: 0; color: var(--text); }
 
 .content-card table {
   width: 100%;
@@ -160,7 +183,7 @@ main {
   text-align: left;
 }
 .content-card th { background: var(--code-bg); font-weight: 600; }
-.content-card tr:nth-child(even) { background: rgba(0,0,0,.03); }
+.content-card tr:nth-child(even) { background: rgba(255,255,255,.03); }
 
 .content-card img { max-width: 100%; }
 
@@ -202,7 +225,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
   font-size: .85rem;
   text-transform: uppercase;
   letter-spacing: .08em;
-  color: #8a7560;
+  color: var(--text-dim);
   margin-bottom: .7rem;
   border-bottom: 1px solid var(--border);
   padding-bottom: .4rem;
@@ -221,23 +244,24 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
 .sidebar a {
   display: block;
   padding: .4rem .5rem;
-  color: var(--link);
+  color: var(--text-dim);
   text-decoration: none;
   font-size: .92rem;
   border-left: 2px solid transparent;
-  transition: border-color .15s, background .15s;
+  transition: border-color .15s, background .15s, color .15s;
 }
 
 .sidebar a:hover {
-  border-left-color: var(--nav-bg);
+  border-left-color: var(--accent-blue);
   background: var(--code-bg);
+  color: var(--accent-blue);
 }
 
 /* ── 页内目录 TOC ── */
 .toc {
   background: var(--code-bg);
   border: 1px solid var(--border);
-  border-left: 3px solid var(--nav-bg);
+  border-left: 3px solid var(--accent-blue);
   padding: .8rem 1rem;
   margin-bottom: 1.6rem;
   font-size: .9rem;
@@ -249,7 +273,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
   font-size: .85rem;
   text-transform: uppercase;
   letter-spacing: .06em;
-  color: #8a7560;
+  color: var(--text-dim);
 }
 
 .toc ul {
@@ -289,25 +313,25 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
   width: 120px;
   height: 120px;
   object-fit: cover;
-  border: 3px solid var(--border);
+  border: 3px solid var(--accent-blue);
   display: block;
   margin: 0 auto .6rem;
 }
 
 .avatar-name {
   font-size: .95rem;
-  color: #8a7560;
+  color: var(--text-dim);
   margin-bottom: .8rem;
 }
 
 .home-hero h1 {
   font-size: 2rem;
-  color: var(--text);
+  color: var(--accent-purple);
   margin: .3em 0 .4em;
   border: none;
 }
 
 .subtitle {
-  color: #7a6a58;
+  color: var(--text-dim);
   font-size: 1rem;
 }

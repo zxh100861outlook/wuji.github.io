@@ -2,8 +2,8 @@
 
 欢迎通过以下方式联系我：
 
-- GitHub: [https://github.com/zxh100861outlook](#)
-- Email: [zxh100861@outlook.com](#)
+- GitHub: [https://github.com/zxh100861outlook](https://github.com/zxh100861outlook)
+- Email: zxh100861@outlook.com
 
 ---
 
