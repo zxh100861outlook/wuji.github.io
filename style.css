@@ -59,13 +59,10 @@ header {
 }
 
 .site-title {
+  color: var(--accent-blue);
   font-size: 1.1rem;
   font-weight: 600;
   letter-spacing: .05em;
-  background: linear-gradient(90deg, var(--accent-blue), var(--accent-purple));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
 }
 
 nav a {
