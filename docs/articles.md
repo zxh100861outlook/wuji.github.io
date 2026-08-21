@@ -75,4 +75,37 @@ https://dash.domain.digitalplat.org/signup?ref=IP47Bkcu1M
 
 我现在正在这台机器上敲这篇博客，我认为我应该叫它“think Mac”，等哪天它不想叫了，我再改回去。
 
+## wuji 5 免费 AI API 平台
+
+免费 API / 额度获取方式汇总。
+
+### 平台清单
+
+| 平台 | 获取免费Token/额度方式 |
+|------|------------------------|
+| **OpenRouter** | 注册后默认有免费额度。每天50次调用上限每分钟20次调用上限 |
+| **Cloudflare Workers AI** | 注册Cloudflare账号即享每日10,000 Neurons的免费调用额度，适用于Workers AI服务（注Neurons是Cloudflare自家的计量单位） |
+| **NVIDIA NIM** | 访问 build.nvidia.com 注册账号并绑定手机号目前是支持86+中国大陆手机号的，可直接生成免费的NVIDIA NIM API Key，用于调用其提供的含有Free Endpoint标签的ai API每分钟有40次限额且高峰期会拥堵建议错峰使用 |
+| **ModelScope** | 注册登录后还需实名，才可以使用免费额度支持使用魔粒兑换 API-Inference 调用，魔粒余额充足即可调用任意次数。根据所需的基础算力和模型规模，魔粒扣减分为三档：轻量模型（0.5 魔粒/次），主流模型（1 魔粒/次），旗舰模型（2 魔粒/次）额度可以通过登陆魔塔社区和社区互动获取 |
+| **opencode** | 采用"Zen免费计划"，可使用特定免费模型（如 `deepseek-v4-flash-free`）。注意在zen计划下opencode会拿你的对话训练ai(不建议做带数据与隐私属性的事情) |
+| **Kilo Code** | 注册哦后即可调用模型免费名单需查看https://kilo.ai/docs/gateway/models-and-providers#free-models文档 |
+| **Agnes** | 官方宣布无限期免费开放其核心模型API（文本、图像、视频），登录 platform.agnes-ai.com 创建API Key即可调用但仅限于flash模型。文本为每分钟20次调用上限对于图片和视频生成还需要去看官方文档https://www.agnes-ai.com/zh-Hans/docs/tokenplan#1-%E8%AE%BF%E9%97%AE%E7%B1%BB%E5%9E%8B |
+| **Sophnet** | 平台免费额度需要通过每日签到和邀请拉人获取 |
+| **freebuff** | 注意这个不是api但值得一说这是一个免费的编程agent可以免费调用且Freebuff本身没有使用次数或积分额度限制它对免费用户的核心限制主要体现在两个方面：通过广告换取使用权，以及受限于服务端的容量和稳定性(不建议做带数据与隐私属性的事情) |
+
+### 链接
+
+| 平台 | 地址 |
+|------|------|
+| OpenRouter | https://openrouter.ai |
+| Cloudflare | https://cloudflare.com |
+| NVIDIA NIM | https://build.nvidia.com |
+| ModelScope | https://modelscope.cn |
+| opencode | https://opencode.ai |
+| Kilo Code | https://kilo.ai |
+| Agnes | https://agnes-ai.com |
+| Sophnet | https://sophnet.com |
+|freebuff | https://freebuff.com |
+
 > 更多文章持续更新中...
+
