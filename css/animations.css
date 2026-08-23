@@ -125,6 +125,7 @@ body {
 
 /* 系统开启"减少动态效果"时关闭全部动画 */
 @media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
   body { animation: none; }
   .content-card { transition: none; }
   .content-card:hover { transform: none; }

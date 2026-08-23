@@ -22,6 +22,13 @@
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
 
+/* 锚点跳转留出 sticky 导航栏（52px）的高度 + 16px 余量，
+   否则 scrollIntoView 后目标标题会被压在导航栏底下看不见 */
+html {
+  scroll-padding-top: 68px;
+  scroll-behavior: smooth;
+}
+
 body {
   font-family: "PingFang SC", "Microsoft YaHei", sans-serif;
   background: var(--page-bg);
@@ -93,7 +100,6 @@ nav a:hover { color: var(--accent-blue); opacity: 1; text-decoration: underline;
   background: var(--nav-bg);
   border-top: 1px solid var(--border);
 }
-.mobile-nav.open { display: flex; }
 .mobile-nav a {
   color: var(--text-light);
   text-decoration: none;
@@ -191,67 +197,16 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
   header nav { display: none; }
   .menu-toggle { display: block; }
 
+  /* 只在窄屏允许展开：放在媒体查询外的话，
+     窄屏展开菜单后把窗口拉宽，下拉菜单会和桌面导航同时显示 */
+  .mobile-nav.open { display: flex; }
+
   .content-card {
     padding: 1.2rem 1rem;
   }
 
   .content-card h1 { font-size: 1.4rem; }
   .content-card h2 { font-size: 1.2rem; }
-}
-
-/* ── 两栏布局 ── */
-.two-col {
-  display: flex;
-  align-items: flex-start;
-  gap: 1.2rem;
-}
-
-/* ── 侧边栏 ── */
-.sidebar {
-  width: 200px;
-  flex-shrink: 0;
-  background: var(--card-bg);
-  border: 1px solid var(--border);
-  padding: 1rem;
-  position: sticky;
-  top: 68px;
-}
-
-.sidebar-title {
-  display: block;
-  font-size: .85rem;
-  text-transform: uppercase;
-  letter-spacing: .08em;
-  color: var(--text-dim);
-  margin-bottom: .7rem;
-  border-bottom: 1px solid var(--border);
-  padding-bottom: .4rem;
-}
-
-.sidebar ul {
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-
-.sidebar li {
-  margin: 0;
-}
-
-.sidebar a {
-  display: block;
-  padding: .4rem .5rem;
-  color: var(--text-dim);
-  text-decoration: none;
-  font-size: .92rem;
-  border-left: 2px solid transparent;
-  transition: border-color .15s, background .15s, color .15s;
-}
-
-.sidebar a:hover {
-  border-left-color: var(--accent-blue);
-  background: var(--code-bg);
-  color: var(--accent-blue);
 }
 
 /* ── 页内目录 TOC ── */
@@ -287,18 +242,6 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
   text-decoration: none;
 }
 .toc a:hover { text-decoration: underline; }
-
-/* ── 响应式：手机端侧边栏折叠到顶部 ── */
-@media (max-width: 640px) {
-  .two-col {
-    flex-direction: column;
-  }
-
-  .sidebar {
-    width: 100%;
-    position: static;
-  }
-}
 
 /* ── 首页 Hero ── */
 .home-hero {

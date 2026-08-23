@@ -1,131 +1,146 @@
 const contentEl = document.getElementById('content');
-const mainEl    = document.getElementById('main');
 
-// ── 从标题文字生成锚点 id（与 marked 默认行为一致）──
+// ── 从标题文字生成锚点 id ──
+// ⚠️ 请勿修改此函数：它的输出就是对外可见的锚点 URL，
+// 任何改动都会让已经分享出去的 #锚点 链接全部失效。
 function slugify(text) {
   return text.trim().toLowerCase().replace(/\s+/g, '-').replace(/[^\w\u4e00-\u9fa5-]/g, '');
 }
 
+// ── 给标题分配锚点 id ──
+// 必须与 buildTOC 分开：目录只在标题 ≥2 个时才渲染，但 id 得无条件分配，
+// 否则只有单个标题的页面（about.md）锚点会整体失效。
+// 重名时才追加 -1/-2 后缀，首次出现的标题一律保持 slugify 原值不变。
+function assignHeadingIds(headings) {
+  const used = new Set();
+  headings.forEach(h => {
+    if (h.id) { used.add(h.id); return; }
+    const base = slugify(h.textContent);
+    let id = base;
+    for (let n = 1; used.has(id); n++) id = `${base}-${n}`;
+    used.add(id);
+    h.id = id;
+  });
+}
+
 // ── 根据渲染后的内容生成页内目录 ──
+// 侧边栏移除后，这份目录就是博客页唯一的文章导航。
 function buildTOC() {
   const headings = contentEl.querySelectorAll('h2, h3');
+  assignHeadingIds(headings);
   if (headings.length < 2) return;
 
   const toc = document.createElement('nav');
   toc.className = 'toc';
-  toc.innerHTML = '<strong>目录</strong>';
-  const ul = document.createElement('ul');
+  const caption = document.createElement('strong');
+  caption.textContent = '目录';
+  toc.appendChild(caption);
 
+  const ul = document.createElement('ul');
   headings.forEach(h => {
-    // 确保标题有 id
-    if (!h.id) h.id = slugify(h.textContent);
     const li = document.createElement('li');
-    li.className = h.tagName === 'H3' ? 'toc-h3' : '';
-    li.innerHTML = `<a href="#${h.id}">${h.textContent}</a>`;
+    if (h.tagName === 'H3') li.className = 'toc-h3';
+    // 用 DOM API 而非 innerHTML 拼接：标题含 < & 等字符时不会被二次解析
+    const a = document.createElement('a');
+    a.setAttribute('href', '#' + h.id);
+    a.textContent = h.textContent;
+    li.appendChild(a);
     ul.appendChild(li);
   });
-
   toc.appendChild(ul);
-  contentEl.insertBefore(toc, contentEl.firstChild);
+
+  // 插到 h1 之后，避免目录出现在页面主标题之上
+  const h1 = contentEl.querySelector('h1');
+  if (h1 && h1.parentNode === contentEl) h1.after(toc);
+  else contentEl.insertBefore(toc, contentEl.firstChild);
 }
+
+// ── 滚动到锚点，返回是否命中 ──
+// scroll-padding-top 由 CSS 负责，保证标题不被 sticky 导航栏压住
+function scrollToAnchor(anchor, behavior = 'smooth') {
+  const el = document.getElementById(anchor);
+  if (!el) return false;
+  el.scrollIntoView({ behavior, block: 'start' });
+  return true;
+}
+
+// ── 等内容区图片加载稳定（带超时上限，避免慢图无限拖住校正）──
+function imagesSettled(root, timeout = 3000) {
+  const pending = Array.from(root.querySelectorAll('img')).filter(img => !img.complete);
+  if (!pending.length) return Promise.resolve();
+
+  const loaded = Promise.all(pending.map(img => new Promise(resolve => {
+    img.addEventListener('load',  resolve, { once: true });
+    img.addEventListener('error', resolve, { once: true });
+  })));
+  return Promise.race([loaded, new Promise(r => setTimeout(r, timeout))]);
+}
+
+// 加载代号：快速连点导航时会有多个 fetch 并发，
+// 只让最后一次生效，否则慢的那个返回后会覆盖掉新页面
+let loadSeq = 0;
 
 // ── 加载并渲染 md 文件 ──
 async function loadDoc(file, anchor) {
+  const seq = ++loadSeq;
   contentEl.innerHTML = '<p style="color:#9aa3b8;text-align:center;">加载中...</p>';
-  hideSidebar();
+  // 记录当前页，供阅读进度条判断；不用 hash 判断是因为点击目录会把 hash 冲掉
+  document.body.dataset.page = file;
 
   try {
+    if (!window.marked) throw new Error('Markdown 渲染器加载失败，请检查网络');
+
     const res = await fetch('docs/' + file);
     if (!res.ok) throw new Error('文件未找到');
     const md = await res.text();
+    if (seq !== loadSeq) return;   // 期间已有新导航，丢弃本次结果
+
     contentEl.innerHTML = marked.parse(md);
-    
+
     // 修复图片路径：为相对路径添加 docs/ 前缀，但首页头像例外
     contentEl.querySelectorAll('img').forEach(img => {
       const src = img.getAttribute('src');
-      if (!src || src.startsWith('http') || src.startsWith('/')) return;
+      // 用协议正则判断外链，startsWith('http') 会把名为 http-guide.png 的本地图片误判掉
+      if (!src || /^[a-z][a-z0-9+.-]*:/i.test(src) || src.startsWith('//') || src.startsWith('/')) return;
 
       const normalizedSrc = src.replace(/^\.\//, '');
-      if (file === 'home.md' && normalizedSrc === 'wuji.png') {
-        img.src = src;
-        return;
-      }
+      if (file === 'home.md' && normalizedSrc === 'wuji.png') return;  // 头像在仓库根目录
 
       img.src = 'docs/' + normalizedSrc;
     });
-    
+
     buildTOC();
 
     if (anchor) {
-      // 等 DOM 稳定后跳转
-      setTimeout(() => {
-        const el = document.getElementById(anchor);
-        if (el) el.scrollIntoView({ behavior: 'smooth' });
-      }, 50);
+      scrollToAnchor(anchor);
+      // md 里的图片没有固有尺寸，解码完成后的回流会把锚点位置顶走
+      // ——这才是"祖传锚点问题"的成因，原来用 setTimeout(50) 赌不赢一张 1.3MB 的图。
+      // 图片稳定后无动画校正一次。
+      imagesSettled(contentEl).then(() => {
+        if (seq === loadSeq) scrollToAnchor(anchor, 'auto');
+      });
     } else {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   } catch (e) {
+    if (seq !== loadSeq) return;
     contentEl.innerHTML = `<p style="color:#d98a8a;">无法加载文档：${e.message}</p>`;
   }
 }
 
-// ── 加载文章侧边栏 ──
-async function loadArticles(anchor) {
-  try {
-    const res = await fetch('docs/articles.json');
-    const list = await res.json();
-
-    // 构建两栏布局（避免重复创建）
-    if (!mainEl.querySelector('.two-col')) {
-      mainEl.innerHTML = '';
-      const sidebar = document.createElement('aside');
-      sidebar.className = 'sidebar';
-      sidebar.innerHTML = '<strong class="sidebar-title">文章列表</strong>';
-
-      const ul = document.createElement('ul');
-      list.forEach(item => {
-        const li = document.createElement('li');
-        // 侧边栏链接同时更新 hash，方便分享
-        li.innerHTML = `<a href="#" onclick="navigate('${item.file}','${item.anchor}');return false;">${item.title}</a>`;
-        ul.appendChild(li);
-      });
-      sidebar.appendChild(ul);
-
-      const wrapper = document.createElement('div');
-      wrapper.className = 'two-col';
-      wrapper.appendChild(sidebar);
-      wrapper.appendChild(contentEl);
-      mainEl.appendChild(wrapper);
-    }
-
-    loadDoc('articles.md', anchor);
-  } catch (e) {
-    loadDoc('articles.md', anchor);
-  }
-}
-
-// ── 离开文章页时恢复单栏 ──
-function hideSidebar() {
-  if (!mainEl.querySelector('.two-col')) return;
-  mainEl.innerHTML = '';
-  mainEl.appendChild(contentEl);
-}
-
 function toggleMenu() {
-  document.getElementById('mobileNav').classList.toggle('open');
+  const nav = document.getElementById('mobileNav');
+  const open = nav.classList.toggle('open');
+  const btn = document.querySelector('.menu-toggle');
+  if (btn) btn.setAttribute('aria-expanded', String(open));
 }
 
-// ── 导航函数：更新 hash 并直接加载 ──
+// ── 导航：只改 hash，实际加载统一交给 hashchange → loadFromHash ──
+// 目标与当前 hash 相同时不重复写入，避免堆出一串相同的历史记录
 function navigate(file, anchor) {
-  console.log('[navigate]', file, anchor);
-  const hash = anchor ? `${file}/${anchor}` : file;
-  history.pushState(null, '', '#' + hash);
-  if (file === 'articles.md') {
-    loadArticles(anchor);
-  } else {
-    loadDoc(file, anchor);
-  }
+  const target = anchor ? `${file}/${anchor}` : file;
+  if (decodeURIComponent(location.hash.slice(1)) === target) { loadFromHash(); return; }
+  location.hash = target;
 }
 
 // ── 解析 URL hash 决定初始页面 ──
@@ -137,27 +152,24 @@ function loadFromHash() {
   const file   = slashIdx === -1 ? hash : hash.slice(0, slashIdx);
   const anchor = slashIdx === -1 ? null  : hash.slice(slashIdx + 1);
 
-  // 纯锚点（无 .md）：如果页面已有内容就滚动，否则当作文章锚点加载
+  // 纯锚点（无 .md）：页内已有该标题就直接滚动（点击目录走这条路），
+  // 否则当作博客文章锚点，先加载 articles.md 再跳
   if (!file.endsWith('.md')) {
-    const el = document.getElementById(hash);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    } else {
-      // 页面还没内容，先加载文章再跳锚点
-      loadArticles(hash);
-    }
+    if (!scrollToAnchor(hash)) loadDoc('articles.md', hash);
     return;
   }
 
-  if (file === 'articles.md') {
-    loadArticles(anchor);
-  } else {
-    loadDoc(file, anchor);
-  }
+  loadDoc(file, anchor);
 }
 
-// 监听 hash 变化（浏览器前进/后退）
+// 监听 hash 变化（导航点击、目录点击、浏览器前进/后退）
 window.addEventListener('hashchange', loadFromHash);
+
+// 窄屏展开菜单后把窗口放大到桌面宽度，菜单会残留 —— 一并收起
+window.addEventListener('resize', () => {
+  const nav = document.getElementById('mobileNav');
+  if (window.innerWidth > 640 && nav.classList.contains('open')) toggleMenu();
+});
 
 // 初始加载
 loadFromHash();

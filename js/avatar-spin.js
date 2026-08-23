@@ -18,6 +18,20 @@
   let last     = 0;      // 上一帧时间戳
 
   function frame(now) {
+    // 悬停时切换页面，头像会被 innerHTML 直接销毁，而元素被移除时
+    // mouseout 各浏览器不一定触发 → hovering 卡在 true、vel 停在上限，
+    // rAF 会永远对着一个脱离文档的节点写 transform（耗电 + 泄漏该节点）。
+    // 这里主动收尾，与 animations.js 打字机的 isConnected 守卫保持一致。
+    if (!img || !img.isConnected) {
+      rafId    = null;
+      img      = null;
+      hovering = false;
+      angle    = 0;
+      vel      = 0;
+      scale    = 1;
+      return;
+    }
+
     const dt = Math.min((now - last) / 1000, 0.05); // 防止切后台回来大跳帧
     last = now;
 

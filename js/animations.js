@@ -120,12 +120,11 @@
     update();
   }
 
-  // 只在博客页（articles.md）生效：文章列表侧边栏存在，
-  // 或 URL hash 指向 articles.md（侧边栏尚未渲染时兜底）
+  // 只在博客页（articles.md）生效。
+  // 判据取自 loadDoc 写入的 body[data-page]，不能用 URL hash：
+  // 点击页内目录会把 hash 冲成纯锚点，一点目录进度条就整条消失了。
   function isArticlesPage() {
-    if (document.querySelector('.sidebar')) return true;
-    const hash = decodeURIComponent(location.hash.slice(1));
-    return hash.split('/')[0] === 'articles.md';
+    return document.body.dataset.page === 'articles.md';
   }
 
   function update() {
@@ -164,25 +163,31 @@
 
     const cur = sections[idx];
     const curTop = cur.el.getBoundingClientRect().top + window.scrollY;
-    // 小节终点：下一个 h2；最后一个小节延伸到文档末尾
+    // 小节终点：下一个 h2；最后一个小节延伸到「能滚到的最底部」。
+    // 必须减掉 innerHeight 再加回 REF —— 直接用 scrollHeight 的话判定线最大
+    // 只能到 scrollHeight - innerHeight + REF，永远追不上终点，
+    // 末节进度会卡在 60% 左右再也走不动。
     const nextTop = idx + 1 < sections.length
       ? sections[idx + 1].el.getBoundingClientRect().top + window.scrollY
-      : document.documentElement.scrollHeight;
-    const p = Math.min(Math.max((line - curTop) / (nextTop - curTop), 0), 1);
+      : document.documentElement.scrollHeight - window.innerHeight + REF;
+    // 两个 h2 位置重合时分母会是 0，NaN 赋给 width 会让进度条卡住不动
+    const span = Math.max(nextTop - curTop, 1);
+    const p = Math.min(Math.max((line - curTop) / span, 0), 1);
 
     bar.style.width = (p * 100).toFixed(2) + '%';
     label.textContent = cur.title;
     label.classList.add('visible');
   }
 
-  // 滚动：rAF 节流，避免每帧重复计算
+  // 滚动 / 缩放：rAF 节流，避免每帧重复计算
   let ticking = false;
-  window.addEventListener('scroll', () => {
+  function requestUpdate() {
     if (ticking) return;
     ticking = true;
     requestAnimationFrame(() => { ticking = false; update(); });
-  }, { passive: true });
-  window.addEventListener('resize', update);
+  }
+  window.addEventListener('scroll', requestUpdate, { passive: true });
+  window.addEventListener('resize', requestUpdate);
   // 切换页面时立即按新页面显示/隐藏进度条
   window.addEventListener('hashchange', scan);
 
