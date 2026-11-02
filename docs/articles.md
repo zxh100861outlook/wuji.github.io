@@ -75,7 +75,7 @@ https://dash.domain.digitalplat.org/signup?ref=IP47Bkcu1M
 
 我现在正在这台机器上敲这篇博客，我认为我应该叫它“think Mac”，等哪天它不想叫了，我再改回去。
 
-## wuji 5 免费 AI API 平台
+## wj 5 免费 AI API 平台
 
 免费 API / 额度获取方式汇总。
 
@@ -106,6 +106,13 @@ https://dash.domain.digitalplat.org/signup?ref=IP47Bkcu1M
 | Agnes | https://agnes-ai.com |
 | Sophnet | https://sophnet.com |
 |freebuff | https://freebuff.com |
+
+## wj 6 回到原点
+我回到原点了，Debian！兜兜转转又一年今天回到解放前！ 
+在某日我回到家中t480一开机发现刚装没有几个月的黑苹果归天了。(哎只有部分文件留下了其他的都升天了，就当是电脑硬盘深度清理了)
+估计是macos发现旁边的书吃醋了决定cos西楚霸王项羽自刎归天。
+![wj6](./images/articles/wj6.jpg)
+那还有什么办法？只得回Debian了，可能这就是羁绊第一个真正投入使用的发行版就是他没有想到在一堆操作系统中游走了一年多了又回来了其中使用过的系统从Windows，各种linux发行版到bsd这种Unix的衍生系统最后又回到了Debian这个朴素的家伙这了。仔细回想我还真是蠢人一枚第二步就脱离了原本目标找一个稳定可以让我每天都研究(玩)一些开源小玩意的操作系统，这就好像一开始就fork出去直到许久才merge回来。那这一年就当作是在开源的世界里交的学费了(macos和windows除外)总而言之linux是free(免费)也是free(自由)的。
 
 > 更多文章持续更新中...
 
