@@ -53,48 +53,7 @@
   observer.observe(contentEl, { childList: true, subtree: true });
 })();
 
-// ── 背景浮动粒子 ──
-// 生成 7 个微弱粒子，随机分布、大小、速度，在画面上方极慢漂移；
-// 运动曲线（横向漂移 + 上下浮动）由 animations.css 的 keyframes 负责。
-(() => {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
-  const COLORS = [          // 更鲜艳的冷色系彩色（配合透明度使用）
-    'rgba(96, 165, 250, ',   // 亮冰蓝
-    'rgba(167, 139, 250, ',  // 紫罗兰
-    'rgba(244, 143, 177, ',  // 玫瑰粉
-    'rgba(94, 234, 212, ',   // 青绿
-    'rgba(103, 232, 249, '   // 湖蓝
-  ];
-  const COUNT = 7;
-
-  const field = document.createElement('div');
-  field.className = 'particle-field';
-  document.body.appendChild(field);
-
-  for (let i = 0; i < COUNT; i++) {
-    const drift = document.createElement('span');
-    drift.className = 'particle';
-
-    // 纵向位置：画面上方 5%-35% 之间
-    drift.style.top = (5 + Math.random() * 30).toFixed(1) + '%';
-    // 大小 3-5px
-    drift.style.setProperty('--p-size', (3 + Math.random() * 2).toFixed(1) + 'px');
-    // 颜色 + 透明度 0.5-0.8（清晰可见但不刺眼）
-    drift.style.setProperty('--p-color',
-      COLORS[i % COLORS.length] + (0.5 + Math.random() * 0.3).toFixed(2) + ')');
-    // 一趟漂移 60-110 秒；负延迟让打开页面时粒子已经分布在中途
-    drift.style.animationDuration = (60 + Math.random() * 50).toFixed(1) + 's';
-    drift.style.animationDelay = (-Math.random() * 110).toFixed(1) + 's';
-    // 上下浮动周期 7-13 秒，各不相同
-    drift.style.setProperty('--p-bob', (7 + Math.random() * 6).toFixed(1) + 's');
-
-    const dot = document.createElement('span');
-    dot.className = 'particle-dot';
-    drift.appendChild(dot);
-    field.appendChild(drift);
-  }
-})();
 
 // ── 顶部阅读进度条 ──
 // 进度按"当前 h2 小节"分段：滚过一个 h2 就归零重计，

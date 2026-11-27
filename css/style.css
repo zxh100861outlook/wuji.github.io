@@ -1,23 +1,23 @@
-/* ── 颜色变量：深蓝灰底 + 低饱和冷色强调 ── */
+/* ── 颜色变量：Gruvbox Dark 配色 ── */
 :root {
-  /* 背景（近黑 → 逐级提亮） */
-  --nav-bg:     #191d28;
-  --page-bg:    #14161f;
-  --card-bg:    #1b1f2b;
-  --code-bg:    #222734;
-  --border:     #2b3142;
+  /* 背景（Gruvbox Dark 色阶） */
+  --nav-bg:     #282828;
+  --page-bg:    #1d2021;
+  --card-bg:    #282828;
+  --code-bg:    #1d2021;
+  --border:     #3c3836;
 
   /* 文字 */
-  --text:       #e4e8f2;
-  --text-dim:   #9aa3b8;
-  --text-light: #dfe3ee;
+  --text:       #ebdbb2;
+  --text-dim:   #a89984;
+  --text-light: #d5c4a1;
 
-  /* 冷色强调（低饱和） */
-  --link:          #8fb4e8;  /* 冰蓝：链接 */
-  --accent-blue:   #8fb4e8;
-  --accent-purple: #b7a8e8;  /* 淡紫：标题 */
-  --accent-green:  #8ed1b4;  /* 青绿：引用 */
-  --accent-pink:   #e8a8c4;  /* 浅粉：行内代码 */
+  /* Gruvbox 强调色 */
+  --link:          #83a598;  /* Gruvbox Blue：链接 */
+  --accent-blue:   #83a598;
+  --accent-purple: #d3869b;  /* Gruvbox Purple：标题 */
+  --accent-green:  #b8bb26;  /* Gruvbox Green：引用 */
+  --accent-pink:   #fe8019;  /* Gruvbox Orange：行内代码 */
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
