@@ -209,7 +209,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
   .content-card h2 { font-size: 1.2rem; }
 }
 
-/* ── 页内目录 TOC ── */
+/* ── 页内目录 TOC（非文章页） ── */
 .toc {
   background: var(--code-bg);
   border: 1px solid var(--border);
@@ -242,6 +242,75 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
   text-decoration: none;
 }
 .toc a:hover { text-decoration: underline; }
+
+/* ── 文章页侧边栏目录 ── */
+.sidebar-toc {
+  position: fixed;
+  top: 68px;
+  right: 0;
+  width: 220px;
+  max-height: calc(100vh - 88px);
+  padding: 1rem 1.2rem;
+  background: var(--card-bg);
+  border-left: 1px solid var(--border);
+  overflow-y: auto;
+  z-index: 50;
+  display: none;
+}
+
+.sidebar-toc.visible {
+  display: block;
+}
+
+.sidebar-toc-title {
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--text-dim);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  margin-bottom: .8rem;
+  padding-bottom: .5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.sidebar-toc-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-toc-list li {
+  margin: .4rem 0;
+}
+
+.sidebar-toc-list li.sidebar-toc-h3 {
+  padding-left: .8rem;
+}
+
+.sidebar-toc-list a {
+  color: var(--text-dim);
+  text-decoration: none;
+  font-size: .85rem;
+  display: block;
+  padding: .2rem 0;
+  transition: color .15s;
+}
+
+.sidebar-toc-list a:hover {
+  color: var(--link);
+}
+
+.sidebar-toc-list a.active {
+  color: var(--accent-purple);
+  font-weight: 500;
+}
+
+/* 文章页主体区域偏移，为侧边栏留出空间 */
+@media (min-width: 1200px) {
+  main.has-sidebar {
+    margin-right: 220px;
+  }
+}
 
 /* ── 首页 Hero ── */
 .home-hero {
