@@ -248,9 +248,9 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
   position: fixed;
   top: 68px;
   right: 0;
-  width: 220px;
+  width: 240px;
   max-height: calc(100vh - 88px);
-  padding: 1rem 1.2rem;
+  padding: 1rem 1rem;
   background: var(--card-bg);
   border-left: 1px solid var(--border);
   overflow-y: auto;
@@ -273,6 +273,32 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
   border-bottom: 1px solid var(--border);
 }
 
+/* 搜索框 */
+.sidebar-search {
+  margin-bottom: .8rem;
+}
+
+.sidebar-search-input {
+  width: 100%;
+  padding: .4rem .6rem;
+  font-size: .85rem;
+  background: var(--page-bg);
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 3px;
+  outline: none;
+  transition: border-color .2s;
+}
+
+.sidebar-search-input::placeholder {
+  color: var(--text-dim);
+}
+
+.sidebar-search-input:focus {
+  border-color: var(--accent-blue);
+}
+
+/* 文章列表 */
 .sidebar-toc-list {
   list-style: none;
   padding: 0;
@@ -280,11 +306,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
 }
 
 .sidebar-toc-list li {
-  margin: .4rem 0;
-}
-
-.sidebar-toc-list li.sidebar-toc-h3 {
-  padding-left: .8rem;
+  margin: .3rem 0;
 }
 
 .sidebar-toc-list a {
@@ -292,15 +314,19 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
   text-decoration: none;
   font-size: .85rem;
   display: block;
-  padding: .2rem 0;
-  transition: color .15s;
+  padding: .3rem .4rem;
+  border-radius: 3px;
+  transition: background-color .15s, color .15s;
+  word-break: break-word;
 }
 
 .sidebar-toc-list a:hover {
+  background: rgba(255, 255, 255, .05);
   color: var(--link);
 }
 
 .sidebar-toc-list a.active {
+  background: rgba(131, 165, 152, .15);
   color: var(--accent-purple);
   font-weight: 500;
 }
@@ -308,7 +334,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5em 0; }
 /* 文章页主体区域偏移，为侧边栏留出空间 */
 @media (min-width: 1200px) {
   main.has-sidebar {
-    margin-right: 220px;
+    margin-right: 240px;
   }
 }
 

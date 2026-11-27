@@ -24,12 +24,21 @@ function assignHeadingIds(headings) {
 }
 
 // ── 根据渲染后的内容生成页内目录 ──
-// 侧边栏移除后，这份目录就是博客页唯一的文章导航。
+// 文章页使用侧边栏目录，其他页面使用页内目录。
 function buildTOC() {
   const headings = contentEl.querySelectorAll('h2, h3');
   assignHeadingIds(headings);
   if (headings.length < 2) return;
 
+  const isArticles = document.body.dataset.page === 'articles.md';
+  
+  // 文章页：生成侧边栏目录
+  if (isArticles) {
+    buildSidebarTOC(headings);
+    return;
+  }
+  
+  // 其他页：生成页内目录
   const toc = document.createElement('nav');
   toc.className = 'toc';
   const caption = document.createElement('strong');
@@ -40,7 +49,6 @@ function buildTOC() {
   headings.forEach(h => {
     const li = document.createElement('li');
     if (h.tagName === 'H3') li.className = 'toc-h3';
-    // 用 DOM API 而非 innerHTML 拼接：标题含 < & 等字符时不会被二次解析
     const a = document.createElement('a');
     a.setAttribute('href', '#' + h.id);
     a.textContent = h.textContent;
@@ -49,10 +57,115 @@ function buildTOC() {
   });
   toc.appendChild(ul);
 
-  // 插到 h1 之后，避免目录出现在页面主标题之上
   const h1 = contentEl.querySelector('h1');
   if (h1 && h1.parentNode === contentEl) h1.after(toc);
   else contentEl.insertBefore(toc, contentEl.firstChild);
+}
+
+// ── 文章页侧边栏目录 ──
+let sidebarTocEl = null;
+
+function buildSidebarTOC(headings) {
+  // 移除旧的侧边栏
+  if (sidebarTocEl) sidebarTocEl.remove();
+  
+  // 创建侧边栏
+  sidebarTocEl = document.createElement('nav');
+  sidebarTocEl.className = 'sidebar-toc';
+  
+  // 标题
+  const title = document.createElement('div');
+  title.className = 'sidebar-toc-title';
+  title.textContent = '文章导航';
+  sidebarTocEl.appendChild(title);
+  
+  // 搜索框
+  const searchWrapper = document.createElement('div');
+  searchWrapper.className = 'sidebar-search';
+  const searchInput = document.createElement('input');
+  searchInput.type = 'text';
+  searchInput.className = 'sidebar-search-input';
+  searchInput.placeholder = '搜索文章...';
+  searchWrapper.appendChild(searchInput);
+  sidebarTocEl.appendChild(searchWrapper);
+  
+  // 文章列表（只包含 h2，不含 h3）
+  const articles = Array.from(headings).filter(h => h.tagName === 'H2');
+  const ul = document.createElement('ul');
+  ul.className = 'sidebar-toc-list';
+  
+  articles.forEach(h => {
+    const li = document.createElement('li');
+    li.dataset.title = h.textContent.toLowerCase();
+    const a = document.createElement('a');
+    a.setAttribute('href', '#' + h.id);
+    a.textContent = h.textContent;
+    li.appendChild(a);
+    ul.appendChild(li);
+  });
+  sidebarTocEl.appendChild(ul);
+  
+  document.body.appendChild(sidebarTocEl);
+  
+  // 搜索功能
+  searchInput.addEventListener('input', (e) => {
+    const query = e.target.value.toLowerCase().trim();
+    const items = ul.querySelectorAll('li');
+    
+    items.forEach(li => {
+      const title = li.dataset.title;
+      if (!query || title.includes(query)) {
+        li.style.display = '';
+      } else {
+        li.style.display = 'none';
+      }
+    });
+  });
+  
+  // 显示侧边栏，主区域添加偏移
+  requestAnimationFrame(() => {
+    sidebarTocEl.classList.add('visible');
+    document.getElementById('main').classList.add('has-sidebar');
+  });
+  
+  // 监听滚动高亮当前章节
+  setupSidebarTocHighlight(articles);
+}
+
+function setupSidebarTocHighlight(articles) {
+  const links = sidebarTocEl.querySelectorAll('.sidebar-toc-list a');
+  
+  function updateHighlight() {
+    const scrollY = window.scrollY;
+    const offset = 100;
+    
+    let current = null;
+    articles.forEach(h => {
+      if (h.getBoundingClientRect().top + scrollY - offset <= scrollY) {
+        current = h;
+      }
+    });
+    
+    links.forEach(link => {
+      link.classList.remove('active');
+      if (current && link.getAttribute('href') === '#' + current.id) {
+        link.classList.add('active');
+      }
+    });
+  }
+  
+  window.addEventListener('scroll', updateHighlight, { passive: true });
+  updateHighlight();
+}
+
+// 隐藏侧边栏
+function hideSidebarTOC() {
+  if (sidebarTocEl) {
+    sidebarTocEl.classList.remove('visible');
+    sidebarTocEl.remove();
+    sidebarTocEl = null;
+  }
+  document.getElementById('main').classList.remove('has-sidebar');
 }
 
 // ── 滚动到锚点，返回是否命中 ──
@@ -109,6 +222,9 @@ async function loadDoc(file, anchor) {
       img.src = 'docs/' + normalizedSrc;
     });
 
+    // 非文章页隐藏侧边栏
+    if (file !== 'articles.md') hideSidebarTOC();
+    
     buildTOC();
 
     if (anchor) {
